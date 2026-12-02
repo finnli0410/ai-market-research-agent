@@ -1,5 +1,9 @@
 # Design notes
 
+The working tool is `ai-strategy-analyst`. This file is the original market-research design. The module chain, reasoning engine, verification gate and lint checks are in the package and the README.
+
+
+
 ## Key decisions
 - **The LLM extracts and the code scores.** The model returns indicators with source ids, and `strategy.py` turns them into scores with fixed, tested rules. Scores are reproducible and auditable, while model judgement is limited to reading sources.
 - **No evidence, no score.** A force without a sourced indicator is reported as "insufficient evidence" and left out of the attractiveness average.

@@ -10,3 +10,6 @@ __pycache__/
 *.duckdb
 *.duckdb.wal
 .DS_Store
+.cache/
+.netlify/
+*.egg-info/
