@@ -62,8 +62,8 @@ def flags_for(frame: Frame | None, company: str = "") -> list[Flag]:
 
 def propose_question(company: str, market: str, geography: str) -> str:
     return (
-        f"Should {company} partner to widen distribution, or acquire a distributor, "
-        f"in the {market} in {geography} over the next 3 years?"
+        f"Should {company} commit to a strategic move in the {market} in {geography} over the next 3 years, "
+        f"or defer until the missing evidence is sourced?"
     )
 
 

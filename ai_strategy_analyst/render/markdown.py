@@ -221,10 +221,11 @@ def _capabilities(data: dict) -> str:
     lines = ["| Capability | Tag | Implication | Economic performance | Versus | As of |", "|---|---|---|---|---|---|"]
     for cap in data.get("capabilities", []):
         lines.append(
-            f"| {cap['name']} | {cap['tag']} | {cap['implication']} | {cap['economic_performance']} | "
+            f"| {cap.get('name', 'insufficient evidence')} | {cap.get('tag', 'insufficient evidence')} | "
+            f"{cap.get('implication', 'insufficient evidence')} | {cap.get('economic_performance', 'insufficient evidence')} | "
             f"{', '.join(cap.get('vs') or [])} | {cap.get('as_of', '')} |"
         )
-        lines.append(f"| | rebuild? {cap.get('can_rebuild')} | level {cap.get('level')} | | | {cite(cap['evidence_ids'])} |")
+        lines.append(f"| | rebuild? {cap.get('can_rebuild')} | level {cap.get('level')} | | | {cite(cap.get('evidence_ids'))} |")
     drift = data.get("drift") or {}
     lines += ["", f"Strategic drift flag: {drift.get('flag')} {cite(drift.get('evidence_ids') or [])}."]
     return "\n".join(lines)
@@ -316,7 +317,7 @@ def _pestel(data: dict) -> str:
 def _corporate(data: dict) -> str:
     lines = ["| Move | Ansoff | Questionable motive |", "|---|---|---|"]
     for move in data.get("moves", []):
-        lines.append(f"| {move['name']} | {move['ansoff']} | {move.get('questionable_motive')} |")
+        lines.append(f"| {move.get('name', 'insufficient evidence')} | {move.get('ansoff', 'insufficient evidence')} | {move.get('questionable_motive')} |")
     lines += ["", "BCG, with the four limits printed beside it: " + "; ".join(data.get("bcg_limits") or []) + ".", ""]
     lines.append("| SBU | Relative share | Growth | Market growth | Quadrant | Action |")
     lines.append("|---|---|---|---|---|---|")
@@ -369,8 +370,15 @@ def _change(data: dict) -> str:
         lines.append(f"| {row['feature']} | {row['rating']} |")
     lines += ["", f"Style: **{data.get('style')}**. Type: {data.get('change_type')}. "
               f"Transformational-with-low-power flag: {data.get('transformational_flag')}."]
-    lines.append("Blockers: " + "; ".join(data.get("blockers") or []) + ".")
-    lines.append("Facilitators: " + "; ".join(data.get("facilitators") or []) + ".")
+    def _label(item) -> str:
+        if isinstance(item, str):
+            return item
+        if isinstance(item, dict):
+            return str(item.get("name") or item.get("text") or "insufficient evidence")
+        return "insufficient evidence"
+
+    lines.append("Blockers: " + "; ".join(_label(x) for x in (data.get("blockers") or [])) + ".")
+    lines.append("Facilitators: " + "; ".join(_label(x) for x in (data.get("facilitators") or [])) + ".")
     lines.append(f"Quick win: {data.get('quick_win', '')}")
     evidenced = [s["step"] for s in data.get("kotter") or [] if s.get("evidence_id")]
     lines.append("Kotter steps with evidence: " + (", ".join(evidenced) if evidenced else "none") + ".")
@@ -458,7 +466,7 @@ def _purpose(data: dict) -> str:
 def _process(data: dict) -> str:
     lines = ["| Move | Kind | Year |", "|---|---|---|"]
     for row in data.get("moves", []):
-        lines.append(f"| {row['name']} | {row['kind']} | {row.get('year')} |")
+        lines.append(f"| {row.get('name', 'insufficient evidence')} | {row.get('kind', '')} | {row.get('year', '')} |")
     lines.append("")
     lines.append(f"Style: {data.get('style')}.")
     return "\n".join(lines)
@@ -527,11 +535,13 @@ def _reasoning(ctx: Context) -> str:
     if ctx.notes.get("tie"):
         lines.append("Suitability, acceptability and feasibility tie. The tool reports a tie, not a winner.")
     else:
-        lines.append("The rejected acquisition is the steel-man: it would buy distribution the firm does not have, and it passes suitability. It fails feasibility, so it is not the recommendation.")
+        lines.append(ctx.notes.get("steelman") or "The case against the recommendation is insufficient evidence.")
     for cause in ctx.notes.get("premortem") or []:
         lines.append(f"- Pre-mortem: {cause['cause']} (mapped to {cause['mapped_to']}).")
     sens = ctx.notes.get("sensitivity") or {}
-    if sens:
+    if sens.get("insufficient"):
+        lines.append("Sensitivity: insufficient evidence. Confidence is lowered because the sourced growth series is missing.")
+    elif sens.get("growth_minus_20") is not None:
         lines.append(
             f"Sensitivity: growth at −20% is {sens['growth_minus_20']:.2%}; break-even growth is {sens['break_even_growth']:.2%}. "
             f"The recommendation survives: {sens['survives']}. It flips when {sens['flips_when']}"
@@ -559,7 +569,7 @@ def _human(ctx: Context) -> str:
              "The tool does not decide the following. A person does.",
              ""]
     lines.append("- Whether each advantage is still sustainable next year.")
-    lines.append("- Whether the partnership would actually be executed well.")
+    lines.append("- Whether the recommended option would actually be executed well.")
     lines.append("- Whether a CSR gap is ambition-outpacing-delivery or deliberate greenwashing.")
     conf = (ctx.notes.get("confidence") or {}).get("level")
     if conf == "Low":
@@ -594,6 +604,9 @@ def _appendix(ctx: Context, lint: bool) -> str:
     else:
         lines += ["", "Second pass: no deficiency beyond the strength of the cited sources."]
     lines += ["", "### Sources", ""]
+    if ctx.notes.get("source_warning"):
+        lines.append(ctx.notes["source_warning"])
+        lines.append("")
     for source in ctx.sources.values():
         lines.append(f"- {source.id}. [{source.title}]({source.url})")
     lines += ["", "### Glossary", "",

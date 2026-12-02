@@ -30,11 +30,13 @@ def trend(values: list[tuple[int, float]]) -> str:
 def score_csr(extracted: dict, evidence: dict) -> dict:
     claims = []
     for raw in extracted.get("claims", []):
-        stated = evidence[raw["stated_evidence_id"]] if raw.get("stated_evidence_id") else None
-        actual = evidence[raw["actual_evidence_id"]] if raw.get("actual_evidence_id") else None
+        stated = evidence.get(raw.get("stated_evidence_id")) if raw.get("stated_evidence_id") else None
+        actual = evidence.get(raw.get("actual_evidence_id")) if raw.get("actual_evidence_id") else None
         series = []
-        for point in raw.get("series", []):
-            ev = evidence[point["evidence_id"]]
+        for point in raw.get("series") or []:
+            ev = evidence.get(point.get("evidence_id"))
+            if ev is None or not isinstance(ev.value, (int, float)):
+                continue
             series.append((int(point["year"]), float(ev.value), ev.id))
         claims.append({
             "claim": raw["claim"],

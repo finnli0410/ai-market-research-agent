@@ -13,10 +13,10 @@ STYLES = (
 def score_process(extracted: dict, evidence: dict) -> dict:
     moves = []
     for raw in extracted.get("moves", []):
-        ev = evidence[raw["evidence_id"]]
-        kind = raw["kind"]
-        if kind not in {"deliberate", "emergent", "unrealized"}:
-            raise ValueError("a move is deliberate, emergent, or unrealized")
+        ev = evidence.get(raw.get("evidence_id"))
+        kind = raw.get("kind")
+        if ev is None or kind not in {"deliberate", "emergent", "unrealized"}:
+            continue
         moves.append({
             "name": raw["name"],
             "kind": kind,

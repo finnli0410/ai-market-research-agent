@@ -39,7 +39,10 @@ def classify_stance(row_stances: dict[str, str]) -> dict:
 def score_stakeholders(extracted: dict, evidence: dict) -> dict:
     people = []
     for row in extracted.get("stakeholders", []):
-        label, action = quadrant(row["power"], row["attention"])
+        try:
+            label, action = quadrant(row["power"], row["attention"])
+        except (KeyError, TypeError, ValueError):
+            continue
         people.append({
             "name": row["name"],
             "power": row["power"].lower(),
@@ -51,9 +54,11 @@ def score_stakeholders(extracted: dict, evidence: dict) -> dict:
         })
     stance_rows = {}
     for row_name, block in (extracted.get("stance_rows") or {}).items():
+        if not isinstance(block, dict) or not block.get("stance"):
+            continue
         stance_rows[row_name] = {
             "stance": block["stance"],
-            "evidence_id": block["evidence_id"],
+            "evidence_id": block.get("evidence_id", ""),
         }
     classified = classify_stance({k: v["stance"] for k, v in stance_rows.items()})
     ranked = sorted(people, key=lambda p: (p["power"] != "high", p["attention"] != "high", p["name"]))

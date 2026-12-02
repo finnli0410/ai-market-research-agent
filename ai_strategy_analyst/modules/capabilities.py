@@ -83,18 +83,33 @@ def score_capabilities(extracted: dict, evidence: dict) -> dict:
     records = []
     for cap in extracted.get("capabilities", []):
         def test(key: str) -> VrioTest:
-            block = cap[key]
-            ev = evidence[block["evidence_id"]]
-            return VrioTest(bool(block["passed"]), ev.quote, (ev.id,))
+            block = cap.get(key) or {}
+            ev = evidence.get(block.get("evidence_id"))
+            if ev is None:
+                raise KeyError(key)
+            return VrioTest(bool(block.get("passed")), ev.quote, (ev.id,))
 
-        rec = vrio_record(
-            cap["name"], test("valuable"), test("rare"), test("inimitable"), test("organized"),
-            cap.get("level", ""), cap.get("as_of", ""), list(cap.get("vs") or []),
-        )
-        rebuild = cap.get("can_rebuild")
-        rec["can_rebuild"] = rebuild
-        rec["rebuild_evidence_id"] = cap.get("rebuild_evidence_id", "")
-        rec["activity"] = cap.get("activity", "")
+        try:
+            rec = vrio_record(
+                cap["name"], test("valuable"), test("rare"), test("inimitable"), test("organized"),
+                cap.get("level", ""), cap.get("as_of", ""), list(cap.get("vs") or []),
+            )
+            rec["can_rebuild"] = cap.get("can_rebuild")
+            rec["rebuild_evidence_id"] = cap.get("rebuild_evidence_id", "")
+            rec["activity"] = cap.get("activity", "")
+        except (KeyError, TypeError, ValueError):
+            rec = {
+                "name": cap.get("name") or "unnamed capability",
+                "status": "insufficient evidence",
+                "tag": "insufficient evidence",
+                "implication": "insufficient evidence",
+                "economic_performance": "insufficient evidence",
+                "level": cap.get("level") or "",
+                "as_of": cap.get("as_of") or "",
+                "vs": list(cap.get("vs") or []),
+                "evidence_ids": [],
+                "valid_level": True,
+            }
         records.append(rec)
     drift = extracted.get("drift") or {}
     return {

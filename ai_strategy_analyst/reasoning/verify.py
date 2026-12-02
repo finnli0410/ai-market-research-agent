@@ -187,7 +187,10 @@ def verify(ctx: Context) -> list[Flag]:
         if result.get("disagreement"):
             ctx.notes["disagreements"].append({"claim_id": item.id, "note": result.get("note", "")})
     if len(bearing) < 5 and not ctx.partial:
-        flags.append(Flag("P16", "error", "verify", "Fewer than five load-bearing claims were sent to a second pass."))
+        flags.append(Flag(
+            "P16", "warn", "verify",
+            f"Only {len(bearing)} load-bearing claims were available. The rest of the check is insufficient evidence.",
+        ))
     return flags
 
 

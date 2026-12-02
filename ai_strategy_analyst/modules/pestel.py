@@ -16,24 +16,33 @@ def select_pivotal(candidates: list[dict], limit: int = 6) -> tuple[list[dict], 
 
 def score_pestel(extracted: dict, evidence: dict) -> dict:
     factors = []
+    supplied = extracted.get("factors") or {}
     for name in FACTORS:
-        row = extracted["factors"][name]
+        row = supplied.get(name) or {}
         factors.append({
             "factor": name,
-            "claim": row["claim"],
-            "evidence_ids": list(row.get("evidence_ids") or []),
+            "claim": row.get("claim") or "insufficient evidence",
+            "evidence_ids": [i for i in (row.get("evidence_ids") or []) if i in evidence],
             "signal": row.get("signal", ""),
         })
     candidates = []
-    for row in extracted.get("candidates", []):
-        impact = evidence[row["impact_evidence_id"]]
-        uncertainty = evidence[row["uncertainty_evidence_id"]]
+    for row in extracted.get("candidates") or []:
+        impact = evidence.get(row.get("impact_evidence_id"))
+        uncertainty = evidence.get(row.get("uncertainty_evidence_id"))
+        if impact is None or uncertainty is None:
+            continue
+        if not isinstance(impact.value, (int, float)) or not isinstance(uncertainty.value, (int, float)):
+            continue
         candidates.append({
             "name": row["name"],
             "factor": row["factor"],
             "impact": int(impact.value),
             "uncertainty": int(uncertainty.value),
-            "time_to_effect": int(evidence[row["time_evidence_id"]].value) if row.get("time_evidence_id") else None,
+            "time_to_effect": (
+                int(evidence[row["time_evidence_id"]].value)
+                if row.get("time_evidence_id") in evidence and isinstance(evidence[row["time_evidence_id"]].value, (int, float))
+                else None
+            ),
             "direction": row.get("direction", ""),
             "effect_on_structure": row.get("effect_on_structure", ""),
             "effect_on_company": row.get("effect_on_company", ""),

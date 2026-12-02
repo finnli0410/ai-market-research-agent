@@ -13,7 +13,7 @@ def validate_conclusion(c: Conclusion) -> list[str]:
         problems.append("no decision verb")
     if not c.what_would_change.strip():
         problems.append("no what-would-change-it")
-    if not c.evidence_ids:
+    if not c.evidence_ids and "insufficient evidence" not in (c.evidence or "").lower():
         problems.append("no cited evidence")
     if not c.mechanism.strip():
         problems.append("no mechanism")

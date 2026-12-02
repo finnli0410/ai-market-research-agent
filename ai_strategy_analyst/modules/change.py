@@ -38,23 +38,36 @@ def transformational_risk(change_type: str, style: str, power: str) -> bool:
 
 def score_change(extracted: dict, evidence: dict) -> dict:
     features = []
+    supplied = extracted.get("features") or {}
     for name in FEATURES:
-        row = extracted["features"][name]
-        ev = evidence[row["evidence_id"]]
+        row = supplied.get(name) or {}
+        ev = evidence.get(row.get("evidence_id"))
+        rating = (row.get("rating") or "").lower()
+        if ev is None or rating not in {"high", "low"}:
+            features.append({
+                "feature": name, "rating": "insufficient evidence", "evidence_id": "", "quote": "",
+            })
+            continue
         features.append({
-            "feature": name,
-            "rating": row["rating"].lower(),
-            "evidence_id": ev.id,
-            "quote": ev.quote,
+            "feature": name, "rating": rating, "evidence_id": ev.id, "quote": ev.quote,
         })
     by_name = {f["feature"]: f["rating"] for f in features}
-    style = change_style(by_name["capability"], by_name["readiness"])
-    change_type = extracted["change_type"]
+    if by_name.get("capability") in {"high", "low"} and by_name.get("readiness") in {"high", "low"}:
+        style = change_style(by_name["capability"], by_name["readiness"])
+    else:
+        style = "insufficient evidence"
+    change_type = extracted.get("change_type") or "insufficient evidence"
+    power = by_name.get("power") or "low"
     return {
         "features": features,
         "style": style,
         "change_type": change_type,
-        "transformational_flag": transformational_risk(change_type, style, by_name["power"]),
+        "transformational_flag": (
+            transformational_risk(change_type, style, power)
+            if style in {"Persuasion", "Collaboration", "Direction", "Coaching"} and power in {"high", "low"}
+            else False
+        ),
+        "status": "scored" if style != "insufficient evidence" else "insufficient evidence",
         "blockers": extracted.get("blockers") or [],
         "facilitators": extracted.get("facilitators") or [],
         "kotter": extracted.get("kotter") or [],

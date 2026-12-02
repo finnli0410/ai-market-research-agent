@@ -9,6 +9,7 @@ def gap_row(actual: float, reference: float) -> dict:
 def score_gap(extracted: dict, evidence: dict) -> dict:
     rows = []
     for raw in extracted.get("metrics", []):
+      try:
         series = []
         for point in raw.get("series", []):
             ev = evidence[point["evidence_id"]]
@@ -32,4 +33,6 @@ def score_gap(extracted: dict, evidence: dict) -> dict:
             "series": series,
             "years": sorted({p["year"] for p in series}),
         })
+      except (KeyError, TypeError, ValueError):
+        continue
     return {"metrics": rows, "window_years": extracted.get("window_years", 5)}

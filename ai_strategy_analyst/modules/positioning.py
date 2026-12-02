@@ -41,8 +41,12 @@ def clock_zone(value: float, price: float) -> str:
 def score_positioning(extracted: dict, evidence: dict) -> dict:
     clock = []
     for row in extracted.get("clock", []):
-        value_ev = evidence[row["value_evidence_id"]]
-        price_ev = evidence[row["price_evidence_id"]]
+        value_ev = evidence.get(row.get("value_evidence_id"))
+        price_ev = evidence.get(row.get("price_evidence_id"))
+        if value_ev is None or price_ev is None:
+            continue
+        if not isinstance(value_ev.value, (int, float)) or not isinstance(price_ev.value, (int, float)):
+            continue
         clock.append({
             "entity": row["entity"],
             "year": row.get("year"),
@@ -54,11 +58,11 @@ def score_positioning(extracted: dict, evidence: dict) -> dict:
     capture = None
     block = extracted.get("value_capture")
     if block and all(block.get(k) for k in ("wtp", "price", "cost")):
-        wtp, price, cost = (evidence[block[k]] for k in ("wtp", "price", "cost"))
         try:
+            wtp, price, cost = (evidence[block[k]] for k in ("wtp", "price", "cost"))
             split = value_split(float(wtp.value), float(price.value), float(cost.value))
-        except ValueError as exc:
-            capture = {"error": str(exc), "evidence_ids": [wtp.id, price.id, cost.id]}
+        except (ValueError, KeyError, TypeError):
+            capture = None
         else:
             capture = {
                 "created": split.created, "firm": split.firm, "buyer": split.buyer,

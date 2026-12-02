@@ -87,6 +87,10 @@ def integration_style(autonomy: str, knowledge_transfer: str) -> str:
 def score_corporate(extracted: dict, evidence: dict) -> dict:
     moves = []
     for move in extracted.get("moves", []):
+        if move.get("product") not in {"existing", "new"} or move.get("market") not in {"existing", "new"}:
+            moves.append({**move, "name": move.get("name") or "insufficient evidence",
+                          "ansoff": "insufficient evidence", "questionable_motive": False})
+            continue
         moves.append({
             **move,
             "ansoff": ansoff(move["product"], move["market"]),
@@ -94,6 +98,7 @@ def score_corporate(extracted: dict, evidence: dict) -> dict:
         })
     portfolio = []
     for unit in extracted.get("portfolio", []):
+      try:
         if unit.get("revenue_now_evidence_id"):
             from ..reasoning.benchmark import cagr
             now = evidence[unit["revenue_now_evidence_id"]]
@@ -123,22 +128,28 @@ def score_corporate(extracted: dict, evidence: dict) -> dict:
             "action": BCG_ACTION[quadrant],
             "evidence_ids": ids,
         })
+      except (KeyError, TypeError, ValueError, ZeroDivisionError):
+        continue
     method = extracted.get("development") or {}
     recommended = None
     if method:
-        recommended = development_method(method["urgency"], method["uncertainty"], method["resources"])
+        try:
+            recommended = development_method(method["urgency"], method["uncertainty"], method["resources"])
+        except (KeyError, ValueError, TypeError):
+            recommended = "insufficient evidence"
     stated = extracted.get("stated_allocation") or {}
     actual = extracted.get("actual_allocation") or {}
     gap = None
-    if stated.get("evidence_id") and actual.get("evidence_id"):
+    if stated.get("evidence_id") in evidence and actual.get("evidence_id") in evidence:
         s_ev, a_ev = evidence[stated["evidence_id"]], evidence[actual["evidence_id"]]
-        gap = {
-            "metric": stated.get("metric", "r_and_d_pct"),
-            "stated": float(s_ev.value),
-            "actual": float(a_ev.value),
-            "difference": float(s_ev.value) - float(a_ev.value),
-            "evidence_ids": [s_ev.id, a_ev.id],
-        }
+        if isinstance(s_ev.value, (int, float)) and isinstance(a_ev.value, (int, float)):
+            gap = {
+                "metric": stated.get("metric", "r_and_d_pct"),
+                "stated": float(s_ev.value),
+                "actual": float(a_ev.value),
+                "difference": float(s_ev.value) - float(a_ev.value),
+                "evidence_ids": [s_ev.id, a_ev.id],
+            }
     return {
         "moves": moves,
         "portfolio": portfolio,
