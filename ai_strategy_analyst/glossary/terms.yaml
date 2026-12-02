@@ -1,0 +1,354 @@
+# Canonical terminology. English paraphrases follow the spec's glossary table.
+# French headwords are the textbook terms. Verbatim French definitions are not in the
+# design spec, so fr_definition_verbatim is null until a textbook extract is added.
+# Where a slide and the glossary differ, the slide governs scoring.
+- en: Strategy
+  fr: Stratégie
+  en_paraphrase: long-term direction of an organisation
+  page: 3
+  modules: [M1]
+- en: Corporate-level strategy
+  fr: Stratégie d'entreprise
+  en_paraphrase: overall scope and value added by the parent
+  page: 7
+  modules: [M1, M8]
+- en: Business-level strategy
+  fr: Stratégie concurrentielle
+  en_paraphrase: how a business competes in its markets
+  page: 7
+  modules: [M1, M7]
+- en: Operational strategy
+  fr: Stratégie opérationnelle
+  en_paraphrase: how components deliver the strategies through resources, processes and people
+  page: 7
+  modules: [M1]
+- en: Strategic position
+  fr: Position stratégique
+  en_paraphrase: impact of environment, capability, goals and culture
+  page: 11
+  modules: [M1]
+- en: Strategic choices
+  fr: Choix stratégiques
+  en_paraphrase: options for direction and method
+  page: 12
+  modules: [M8, M10]
+- en: Strategy in action
+  fr: Stratégie en action
+  en_paraphrase: how strategies are formed and implemented
+  page: 13
+  modules: [M9, M14, M15]
+- en: Strategy statement
+  fr: Déclaration de stratégie
+  en_paraphrase: fundamental goals (mission, vision, objectives), scope, and specific advantages
+  page: 8
+  modules: [M1]
+- en: PESTEL
+  fr: Cadre PESTEL
+  en_paraphrase: six categories of environmental influence
+  page: 34
+  modules: [M2]
+- en: Porter's five forces
+  fr: Modèle des cinq forces
+  en_paraphrase: industry attractiveness from entrants, substitutes, buyers, suppliers and rivalry
+  page: 41
+  modules: [M4]
+- en: Industry
+  fr: Industrie
+  en_paraphrase: firms with essentially the same products
+  page: 41
+  modules: [M4]
+- en: Market
+  fr: Marché
+  en_paraphrase: customers for essentially the same products
+  page: 41
+  modules: [M4]
+- en: Market segment
+  fr: Segment
+  en_paraphrase: customers with similar needs different from others
+  page: 56
+  modules: [M4, M7]
+- en: Strategic groups
+  fr: Groupes stratégiques
+  en_paraphrase: firms with similar strategic characteristics, strategies or competitive bases
+  page: 54
+  modules: [M4]
+- en: Critical success factors
+  fr: Facteurs critiques de réussite
+  en_paraphrase: factors especially valued by customers or giving a cost advantage
+  page: 58
+  modules: [M4]
+- en: Complementor
+  fr: Complémenteur
+  en_paraphrase: customers value your product more with the other's product
+  page: 49
+  modules: [M4]
+- en: Profit pools
+  fr: Centres de profits
+  en_paraphrase: different levels of profit at different points of the value network
+  page: 88
+  modules: [R2]
+- en: Resources
+  fr: Ressources
+  en_paraphrase: assets owned or accessible
+  page: 70
+  modules: [M6]
+- en: Competences
+  fr: Compétences
+  en_paraphrase: how assets are effectively deployed
+  page: 70
+  modules: [M6]
+- en: Strategic capabilities
+  fr: Capacités stratégiques
+  en_paraphrase: capabilities that contribute to long-term survival or advantage
+  page: 71
+  modules: [M6]
+- en: Threshold capabilities
+  fr: Capacités seuil
+  en_paraphrase: needed to compete on equal terms
+  page: 73
+  modules: [M6]
+- en: VRIO
+  fr: Critères VRIO
+  en_paraphrase: value, rarity, inimitability and organisation
+  page: 76
+  modules: [M6]
+- en: Resource-based view
+  fr: Approche fondée sur les ressources
+  en_paraphrase: advantage comes from distinctive capabilities
+  page: 70
+  modules: [M6]
+- en: Dynamic capabilities
+  fr: Capacités dynamiques
+  en_paraphrase: ability to renew and recreate strategic capabilities in changing environments
+  page: 71
+  modules: [M6]
+- en: Value chain
+  fr: Chaîne de valeur
+  en_paraphrase: categories of activity that together create a product or service
+  page: 83
+  modules: [M6]
+- en: Strategic drift
+  fr: Dérive stratégique
+  en_paraphrase: incremental strategy that fails to track a changing environment
+  page: 162
+  modules: [M6]
+- en: Stakeholders
+  fr: Parties prenantes
+  en_paraphrase: those who depend on the organisation and on whom it depends
+  page: 107
+  modules: [M5]
+- en: Stakeholder mapping
+  fr: Cartographie des parties prenantes
+  en_paraphrase: expectations and power
+  page: 122
+  modules: [M5]
+- en: Power
+  fr: Pouvoir
+  en_paraphrase: ability to persuade or coerce
+  page: 126
+  modules: [M5]
+- en: Corporate governance
+  fr: Gouvernance d'entreprise
+  en_paraphrase: structures and controls holding managers accountable
+  page: 113
+  modules: [M5]
+- en: CSR
+  fr: RSE
+  en_paraphrase: ethical behaviour and contribution to development while improving life quality of employees, communities and society
+  page: 127
+  modules: [M13]
+- en: Competitive advantage
+  fr: Avantage concurrentiel
+  en_paraphrase: an SBU creates more value for users relative to cost than rival SBUs
+  page: 193
+  modules: [M7]
+- en: Cost leadership
+  fr: Domination par les coûts
+  en_paraphrase: lowest price in the field
+  page: 194
+  modules: [M7]
+- en: Differentiation
+  fr: Différenciation
+  en_paraphrase: unique and valued enough for a price premium
+  page: 196
+  modules: [M7]
+- en: Focus
+  fr: Ciblage
+  en_paraphrase: a narrow segment tailored to that segment
+  page: 199
+  modules: [M7]
+- en: Blue oceans
+  fr: Océans bleus
+  en_paraphrase: new market spaces with reduced competition
+  page: 58
+  modules: [M7]
+- en: Business model
+  fr: Modèle d'entreprise
+  en_paraphrase: how a company manages revenues and costs through structuring its activities
+  page: 301
+  modules: [M7]
+- en: Game theory
+  fr: Théorie des jeux
+  en_paraphrase: anticipate competitors' moves and their implications
+  page: 212
+  modules: [M7]
+- en: Strategic business unit
+  fr: Division opérationnelle stratégique
+  en_paraphrase: supplies goods or services for a distinct area of activity
+  page: 192
+  modules: [M7]
+- en: Diversification
+  fr: Diversification
+  en_paraphrase: broadening products or markets
+  page: 226
+  modules: [M8]
+- en: Economies of scope
+  fr: Économies de gamme
+  en_paraphrase: efficiency from using existing resources in new markets
+  page: 232
+  modules: [M8]
+- en: Synergy
+  fr: Synergie
+  en_paraphrase: combined effect exceeds the sum of parts
+  page: 233
+  modules: [M8]
+- en: Parenting advantage
+  fr: Avantage de la filialisation
+  en_paraphrase: value the parent adds to units
+  page: 226
+  modules: [M8]
+- en: Portfolio manager
+  fr: Gestionnaire de portefeuille
+  en_paraphrase: active investor role of the parent
+  page: 240
+  modules: [M8]
+- en: BCG matrix
+  fr: Matrice BCG
+  en_paraphrase: market share and market growth to judge portfolio balance
+  page: 244
+  modules: [M8]
+- en: Vertical integration
+  fr: Intégration verticale
+  en_paraphrase: entering activities where the firm is its own supplier or customer
+  page: 235
+  modules: [M8]
+- en: Organic development
+  fr: Développement organique
+  en_paraphrase: development using the firm's own capabilities
+  page: 330
+  modules: [M8]
+- en: Acquisition
+  fr: Acquisition
+  en_paraphrase: one firm buys another
+  page: 331
+  modules: [M8]
+- en: Merger
+  fr: Fusion
+  en_paraphrase: two firms combine, roughly equal
+  page: 331
+  modules: [M8]
+- en: Strategic alliance
+  fr: Alliance stratégique
+  en_paraphrase: two or more firms share resources and activities
+  page: 341
+  modules: [M8]
+- en: Collaborative advantage
+  fr: Avantage du travail collaboratif
+  en_paraphrase: better performance by collaborating than alone
+  page: 342
+  modules: [M8]
+- en: Innovation
+  fr: Innovation
+  en_paraphrase: new knowledge turned into a product, process or service
+  page: 296
+  modules: [M8]
+- en: Disruptive innovation
+  fr: Innovation perturbatrice
+  en_paraphrase: a new performance trajectory that may overtake the current one
+  page: 300
+  modules: [M8]
+- en: Deliberate strategy
+  fr: Stratégie délibérée
+  en_paraphrase: intentional planning
+  page: 104
+  modules: [M9]
+- en: Emergent strategy
+  fr: Stratégie émergente
+  en_paraphrase: a pattern forming from a series of decisions
+  page: 410
+  modules: [M9]
+- en: Strategic planning
+  fr: Planification stratégique
+  en_paraphrase: step-by-step systematic procedures
+  page: 405
+  modules: [M9]
+- en: Logical incrementalism
+  fr: Incrémentalisme logique
+  en_paraphrase: strategy by experimentation and learning
+  page: 411
+  modules: [M9]
+- en: Gap analysis
+  fr: Analyse de l'écart
+  en_paraphrase: compares actual or projected performance with desired performance
+  page: 369
+  modules: [M11]
+- en: Suitability
+  fr: Adaptabilité
+  en_paraphrase: fit to opportunities and constraints
+  page: 372
+  modules: [M12]
+- en: Acceptability
+  fr: Acceptabilité
+  en_paraphrase: results versus stakeholder requirements, including returns and risk
+  page: 379
+  modules: [M12]
+- en: Feasibility
+  fr: Faisabilité
+  en_paraphrase: whether the strategy can work in practice
+  page: 390
+  modules: [M12]
+- en: Business case
+  fr: Analyse de rentabilité
+  en_paraphrase: data and arguments backing a proposal
+  page: 521
+  modules: [R1, M15]
+- en: Hypothesis testing
+  fr: Test d'hypothèses
+  en_paraphrase: a method to prioritise problem solving, used by strategy consultants
+  page: 521
+  modules: [R1, M15]
+- en: Organisational ambidexterity
+  fr: Ambidextérité organisationnelle
+  en_paraphrase: exploit existing capabilities while exploring new ones
+  page: 487
+  modules: [M14]
+- en: Turnaround strategy
+  fr: Stratégie de redressement
+  en_paraphrase: speed of change, with fast cost cuts or revenue gains
+  page: 484
+  modules: [M14]
+- en: Collaboration
+  fr: Collaboration
+  en_paraphrase: all concerned help set the agenda
+  page: 469
+  modules: [M14]
+- en: Direction
+  fr: Orientation
+  en_paraphrase: managerial authority sets a clear direction
+  page: 470
+  modules: [M14]
+- en: Participation
+  fr: Participation
+  en_paraphrase: change is delegated while authority is retained
+  page: 469
+  modules: [M14]
+- en: Forcefield analysis
+  fr: Analyse du champ de force
+  en_paraphrase: pros and cons of a change
+  page: 475
+  modules: [M14]
+- en: Strategic issue-selling
+  fr: Vente d'enjeux stratégiques
+  en_paraphrase: winning attention and support for an issue
+  page: 512
+  modules: [M15]

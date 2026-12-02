@@ -1,26 +1,26 @@
-"""python -m research_agent "French accounting SaaS" [--demo] [--out report.md]"""
-import argparse
+"""Deprecated entry point. Use ``ai-strategy-analyst run``."""
 import sys
 
-from . import agent, llm
-from .render import to_markdown
+from ai_strategy_analyst.cli import main as new_main
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="research_agent", description="Cited market research report in Markdown")
-    p.add_argument("subject")
-    p.add_argument("--demo", action="store_true", help="use the cached sample run (no API key needed)")
-    p.add_argument("--out", help="write the report to this file")
-    a = p.parse_args(argv)
-    if not a.demo and not llm.configured():
-        print("RESEARCH_LLM_API_KEY not set: running in demo mode with the cached sample.", file=sys.stderr)
-    md = to_markdown(agent.run(a.subject, demo=a.demo))
-    if a.out:
-        with open(a.out, "w", encoding="utf-8") as fh:
-            fh.write(md)
-    else:
-        print(md)
-    return 0
+    print("research_agent has moved to ai-strategy-analyst. This command forwards a demo run.", file=sys.stderr)
+    argv = list(sys.argv[1:] if argv is None else argv)
+    subject = "the company"
+    demo = "--demo" in argv
+    out = None
+    if "--out" in argv:
+        out = argv[argv.index("--out") + 1]
+    positionals = [a for a in argv if not a.startswith("--") and a != out]
+    if positionals:
+        subject = positionals[0]
+    forwarded = ["run", "--company", subject, "--market", subject, "--geo", "unspecified"]
+    if demo or "--demo" in argv:
+        forwarded.append("--demo")
+    if out:
+        forwarded += ["--out", out]
+    return new_main(forwarded)
 
 
 if __name__ == "__main__":
