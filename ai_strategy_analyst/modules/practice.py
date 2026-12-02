@@ -12,7 +12,9 @@ ACTORS = (
 def score_practice(extracted: dict, evidence: dict) -> dict:
     actors = []
     for raw in extracted.get("actors", []):
-        ev = evidence[raw["evidence_id"]]
+        ev = evidence.get(raw.get("evidence_id"))
+        if ev is None:
+            continue
         actors.append({
             "actor": raw["actor"],
             "role": raw["role"],

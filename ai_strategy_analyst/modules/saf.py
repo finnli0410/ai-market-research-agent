@@ -14,17 +14,22 @@ def rollup_feasibility(rows: dict[str, str]) -> str:
     return "Partial"
 
 
+def _cleared(grade: str) -> bool:
+    return grade in {"Pass", "Partial"}
+
+
 def rank_options(options: list[dict]) -> list[dict]:
     def key(opt: dict) -> tuple:
         grades = (opt["suitability"], opt["acceptability"], opt["feasibility"])
-        fails = sum(g == "Fail" for g in grades)
+        # Anything other than Pass or Partial, including "insufficient evidence", sorts with the fails.
+        fails = sum(not _cleared(g) for g in grades)
         partials = sum(g == "Partial" for g in grades)
         return (fails, partials, opt["name"])
     return sorted(options, key=key)
 
 
 def shortlist(ranked: list[dict], limit: int = 3) -> list[dict]:
-    clean = [o for o in ranked if "Fail" not in (o["suitability"], o["acceptability"], o["feasibility"])]
+    clean = [o for o in ranked if all(_cleared(o[k]) for k in ("suitability", "acceptability", "feasibility"))]
     return clean[:limit]
 
 
@@ -53,13 +58,15 @@ def score_saf(extracted: dict, evidence: dict) -> dict:
         acc_ids = list(raw.get("acceptability_evidence_ids") or [])
         fea_ids = list(raw.get("feasibility_evidence_ids") or [])
         rows = dict(raw.get("feasibility_rows") or {})
-        if rows:
+        if rows and all(k in rows for k in FEASIBILITY_ROWS):
             feasibility = rollup_feasibility(rows)
         else:
-            feasibility = raw["feasibility"]
-        feasibility = _downgrade_without_evidence(feasibility, fea_ids)
-        suitability = _downgrade_without_evidence(raw["suitability"], suit_ids)
-        acceptability = _downgrade_without_evidence(raw["acceptability"], acc_ids)
+            feasibility = raw.get("feasibility") or "insufficient evidence"
+        feasibility = _downgrade_without_evidence(feasibility, fea_ids) if feasibility in {"Pass", "Partial", "Fail"} else feasibility
+        suitability = raw.get("suitability") or "insufficient evidence"
+        acceptability = raw.get("acceptability") or "insufficient evidence"
+        suitability = _downgrade_without_evidence(suitability, suit_ids) if suitability in {"Pass", "Partial", "Fail"} else suitability
+        acceptability = _downgrade_without_evidence(acceptability, acc_ids) if acceptability in {"Pass", "Partial", "Fail"} else acceptability
         numbers = {"roce": None, "payback": None, "npv": "insufficient evidence"}
         if raw.get("ebit_evidence_id") and raw.get("capital_evidence_id"):
             numbers["roce"] = roce(

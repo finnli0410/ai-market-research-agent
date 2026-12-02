@@ -172,7 +172,7 @@ def infer_life_cycle(growth_pct: float, net_entry: str, rivalry_label: str | Non
 
 
 def life_cycle_consistent(stage: str, rivalry_label: str | None) -> bool:
-    if not rivalry_label or rivalry_label == "insufficient evidence":
+    if stage not in STAGE_RIVALRY or not rivalry_label or rivalry_label == "insufficient evidence":
         return False
     return rivalry_label in STAGE_RIVALRY[stage]
 
@@ -200,22 +200,44 @@ def axes_are_generic(axis_x: str, axis_y: str) -> bool:
 def score_industry(extracted: dict, evidence: dict) -> dict:
     """Turn extracted indicator ids into force scores, KSF, life cycle, and groups."""
     by_force: dict[str, list[Indicator]] = {f: [] for f in FORCES}
-    for ind in extracted.get("indicators", []):
-        ev = evidence[ind["evidence_id"]]
-        by_force[ind["force"]].append(Indicator(ind["name"], ev.value, (ev.id,), ev.unit))
+    for ind in extracted.get("indicators") or []:
+        force, name = ind.get("force"), ind.get("name")
+        if force not in RULES or name not in RULES.get(force, {}):
+            continue
+        ev = evidence.get(ind.get("evidence_id"))
+        if ev is None or ev.value is None:
+            continue
+        try:
+            by_force[force].append(Indicator(name, ev.value, (ev.id,), ev.unit))
+        except (KeyError, TypeError, ValueError):
+            continue
     scores = [score_force(f, by_force[f]) for f in FORCES]
     attract = industry_attractiveness(scores)
     rivalry = next(s for s in scores if s.force == "rivalry")
-    growth_ev = evidence[extracted["growth_evidence_id"]]
-    stage = infer_life_cycle(float(growth_ev.value), extracted["net_entry"], rivalry.rating)
+    growth_ev = evidence.get(extracted.get("growth_evidence_id"))
+    if growth_ev is not None and isinstance(growth_ev.value, (int, float)) and extracted.get("net_entry"):
+        stage = infer_life_cycle(float(growth_ev.value), extracted["net_entry"], rivalry.rating)
+        growth_pct = float(growth_ev.value)
+        growth_id = growth_ev.id
+    else:
+        stage = "insufficient evidence"
+        growth_pct = None
+        growth_id = ""
     shares = []
     share_ids = []
-    for row in extracted.get("shares", []):
-        ev = evidence[row["evidence_id"]]
+    for row in extracted.get("shares") or []:
+        ev = evidence.get(row.get("evidence_id"))
+        if ev is None or not isinstance(ev.value, (int, float)):
+            continue
         shares.append(float(ev.value))
         share_ids.append(ev.id)
     hhi_value = hhi(shares) if shares else None
+    market_definition = extracted.get("market_definition") or {}
+    if isinstance(market_definition, str):
+        market_definition = {"definition": market_definition, "missing_players": [], "checked_missing_players": False}
     axes = extracted.get("axes") or {}
+    if isinstance(axes, str):
+        axes = {}
     return {
         "forces": [
             {
@@ -246,7 +268,7 @@ def score_industry(extracted: dict, evidence: dict) -> dict:
             "evidence_ids": list(axes.get("evidence_ids") or []),
         },
         "groups": extracted.get("groups") or [],
-        "market_definition": extracted.get("market_definition") or {},
+        "market_definition": market_definition,
         "hhi": {
             "value": hhi_value,
             "band": hhi_band(hhi_value) if hhi_value is not None else None,
@@ -256,8 +278,8 @@ def score_industry(extracted: dict, evidence: dict) -> dict:
         },
         "as_of": extracted.get("as_of", ""),
         "latest_annual_report_year": extracted.get("latest_annual_report_year"),
-        "growth_pct": float(growth_ev.value),
-        "growth_evidence_id": growth_ev.id,
-        "net_entry": extracted["net_entry"],
+        "growth_pct": growth_pct,
+        "growth_evidence_id": growth_id,
+        "net_entry": extracted.get("net_entry") or "insufficient evidence",
         "net_entry_evidence_id": extracted.get("net_entry_evidence_id", ""),
     }

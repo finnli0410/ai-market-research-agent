@@ -44,9 +44,20 @@ def test_p18_term_misuse():
     assert any(f.code == "P18" for f in flags)
 
 
+def test_p24_blocks_fixture_text_and_empty_citations():
+    from ai_strategy_analyst.lint.pitfalls import fixture_leak_flags
+    leaked = fixture_leak_flags("BytePlus should Partner for distribution in Hong Kong.", demo=False)
+    assert any(f.code == "P24" and f.severity == "error" for f in leaked)
+    empty = fixture_leak_flags("The claim is unsupported. [][][]", demo=True)
+    assert any("Empty citation" in f.message for f in empty)
+    assert fixture_leak_flags("Partner for distribution is the shortlist.", demo=True) == [] or all(
+        "Empty citation" not in f.message for f in fixture_leak_flags("Partner for distribution is the shortlist.", demo=True)
+    )
+
+
 def test_summarise_covers_p1_through_p23():
     rows = summarise([Flag("P4", "warn", "csr", "stated only")])
-    assert [r["code"] for r in rows] == [f"P{i}" for i in range(1, 24)]
+    assert [r["code"] for r in rows] == [f"P{i}" for i in range(1, 25)]
     assert next(r for r in rows if r["code"] == "P4")["status"] == "warn"
     assert next(r for r in rows if r["code"] == "P1")["status"] == "pass"
 

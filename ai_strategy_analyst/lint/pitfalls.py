@@ -4,12 +4,13 @@ from __future__ import annotations
 import re
 
 from ..context import Context, Flag
+from ..demo.fingerprints import FIXTURE_PHRASES
 from ..reasoning.benchmark import RELATIVE_WORDS, sentence_has_ratio
 from ..reasoning.conclude import validate_conclusion
 from ..reasoning.frame import flags_for
 from ..reasoning.insights import insight_problems
 
-P_CODES = tuple(f"P{i}" for i in range(1, 24))
+P_CODES = tuple(f"P{i}" for i in range(1, 25))
 
 MODULE_KEYS = (
     "purpose", "pestel", "scenarios", "industry", "stakeholders", "capabilities",
@@ -27,6 +28,8 @@ def check_context(ctx: Context) -> list[Flag]:
     caps = ctx.results.get("capabilities")
     if caps:
         for cap in caps.data.get("capabilities", []):
+            if cap.get("status") == "insufficient evidence":
+                continue
             if not cap.get("valid_level"):
                 flags.append(Flag(
                     "P1", "error", "capabilities",
@@ -105,6 +108,8 @@ def check_context(ctx: Context) -> list[Flag]:
         if re.search(r"segment", groups, re.I):
             flags.append(Flag("P8", "warn", "industry", "Strategic groups (companies) are mixed up with segments (customers)."))
         definition = industry.data.get("market_definition") or {}
+        if isinstance(definition, str):
+            definition = {"definition": definition}
         hhi = industry.data.get("hhi") or {}
         if hhi.get("value") is not None and not definition.get("definition"):
             flags.append(Flag("P9", "error", "industry", "HHI is reported without a market-definition record."))
@@ -169,6 +174,26 @@ def check_context(ctx: Context) -> list[Flag]:
         problems = validate_conclusion(result.conclusion)
         if problems:
             flags.append(Flag("P21", "error", result.module, "Conclusion is an assertion: " + ", ".join(problems)))
+    return flags
+
+
+def fixture_leak_flags(text: str, demo: bool) -> list[Flag]:
+    """Block a live report that still contains fixture copy, and any empty citation."""
+    flags = []
+    if re.search(r"\[\]", text):
+        flags.append(Flag(
+            "P24", "error", "report",
+            "Empty citation [] is not allowed. A missing source must be written as insufficient evidence.",
+        ))
+    if demo:
+        return flags
+    lowered = text.lower()
+    for phrase in FIXTURE_PHRASES:
+        if phrase.lower() in lowered:
+            flags.append(Flag(
+                "P24", "error", "report",
+                f"Live report contains fixture text ({phrase}). Demo copy is reachable only with --demo.",
+            ))
     return flags
 
 

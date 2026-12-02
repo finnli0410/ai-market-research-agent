@@ -171,6 +171,16 @@ ai-strategy-analyst run \
 
 Add `--demo` only if you want the synthetic fixture under those names. Add `--profile capstone` for the three-block layout.
 
+## Live runs and the fixture
+
+`--demo` is the only path that loads the offline fixture. A live run writes every thesis, so-what, and suitability line from the options and evidence of that run. Where a figure is missing, the section says **insufficient evidence** and the confidence level drops. It does not reuse another company's numbers or options.
+
+Lint **P24** blocks the file if a live report contains a known fixture phrase (for example the demo company, its peer names, or its option names) or an empty citation `[]`.
+
+`STRATEGY_LLM_TEMPERATURE` sets the sampling temperature. Use `omit` for models that reject the field. If a model such as `gpt-6.1-terra` returns an error about `temperature`, the client retries the same call without it.
+
+Search for a live run uses several queries per module, plus one set per named competitor and geography. The free providers still run. A paid adapter is queried as well when its API key is set. `STRATEGY_MIN_SOURCES` (default 12) is the target number of readable pages. Missing it is a warning in the sources section, not a fabricated fact.
+
 ## Limitations
 
 - Demo figures are synthetic. They exercise the pipeline. They are not research.

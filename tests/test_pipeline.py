@@ -112,6 +112,48 @@ def test_package_is_not_hardcoded_to_one_company():
         assert "BytePlus" not in path.read_text(encoding="utf-8"), path
 
 
+def test_live_sparse_extract_does_not_leak_the_fixture(monkeypatch):
+    """A non-demo run with almost no evidence must not print the Helios fixture."""
+    from ai_strategy_analyst.demo.fingerprints import FIXTURE_PHRASES
+    from ai_strategy_analyst.gather.search import SearchHit
+
+    page = "BytePlus announced a collaboration on generative AI cloud services in Hong Kong in 2024."
+    monkeypatch.setenv("STRATEGY_LLM_API_KEY", "test")
+    monkeypatch.setenv("STRATEGY_MIN_SOURCES", "4")
+
+    def searcher(query, limit=4):
+        return [SearchHit("BytePlus note", "https://example.test/byteplus", "fake")]
+
+    def reader(url, timeout=15):
+        return page
+
+    def chat_json(system, user, timeout=120):
+        return {"evidence": [{
+            "id": "E001", "source_id": "S01", "quote": "BytePlus announced a collaboration",
+            "claim": "BytePlus announced a collaboration on generative AI in Hong Kong.",
+            "value": None, "year": 2024, "unit": "", "scope": "company", "level": "business",
+        }], "extracted": {}, "extras": {}}
+
+    monkeypatch.setattr("ai_strategy_analyst.gather.live.search_broad", searcher)
+    monkeypatch.setattr("ai_strategy_analyst.gather.live.read", reader)
+    monkeypatch.setattr("ai_strategy_analyst.llm.OpenAICompatibleBackend.chat_json", lambda self, s, u, timeout=120: chat_json(s, u, timeout))
+    monkeypatch.setattr(
+        "ai_strategy_analyst.llm.OpenAICompatibleBackend.chat_text",
+        lambda self, s, u, timeout=120: '{"disagreement": false, "note": "No deficiency in the cited source."}',
+    )
+    text, ctx = run(RunConfig(
+        company="BytePlus", market="enterprise AI cloud", geography="Hong Kong",
+        competitors=["AWS", "Google Cloud"], demo=False,
+    ))
+    lowered = text.lower()
+    for phrase in FIXTURE_PHRASES:
+        assert phrase.lower() not in lowered, phrase
+    assert "insufficient evidence" in lowered
+    assert "[]" not in text
+    assert ctx.notes["confidence"]["level"] == "Low"
+    assert not any(f.code == "P24" and f.severity == "error" for f in ctx.flags)
+
+
 def test_missing_key_does_not_silently_demo(capsys, monkeypatch):
     monkeypatch.delenv("STRATEGY_LLM_API_KEY", raising=False)
     monkeypatch.delenv("RESEARCH_LLM_API_KEY", raising=False)

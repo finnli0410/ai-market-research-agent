@@ -208,6 +208,39 @@ def search(query: str, limit: int = 6, providers: list | None = None,
     return []
 
 
+def search_broad(query: str, limit: int = 5, providers: list | None = None,
+                 cache: FileCache | None = None, sleeper=time.sleep, attempts: int = 3) -> list[SearchHit]:
+    """Ask every configured provider and merge the hits.
+
+    Paid adapters are included whenever their API key is set. They are not held
+    back until the free providers return nothing.
+    """
+    store = cache if cache is not None else FileCache(cache_dir())
+    cached = store.get("broad:" + query)
+    if cached is not None:
+        return cached[:limit]
+    found: list[SearchHit] = []
+    seen = set()
+    pool = providers if providers is not None else default_providers()
+    for provider in pool:
+        hits: list[SearchHit] = []
+        for attempt in range(attempts):
+            try:
+                hits = provider.search(query, limit)
+                break
+            except (requests.RequestException, ValueError, KeyError, TimeoutError, OSError):
+                if attempt + 1 < attempts:
+                    sleeper(0.2 * (2 ** attempt))
+        for hit in hits:
+            if hit.url in seen:
+                continue
+            seen.add(hit.url)
+            found.append(hit)
+    if found:
+        store.put("broad:" + query, found)
+    return found[: max(limit, len(found))]
+
+
 def read(url: str, timeout: float = 15) -> str:
     try:
         r = requests.get(url, headers=UA, timeout=timeout)

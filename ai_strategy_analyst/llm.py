@@ -1,10 +1,12 @@
 """Pluggable chat backend. The default is the repo's OpenAI-compatible client.
 
 Environment (new names take precedence over the original RESEARCH_LLM_* names):
-  STRATEGY_LLM_PROVIDER   default openai_compatible
-  STRATEGY_LLM_API_KEY    or RESEARCH_LLM_API_KEY
-  STRATEGY_LLM_BASE_URL   or RESEARCH_LLM_BASE_URL (default https://api.openai.com/v1)
-  STRATEGY_LLM_MODEL      or RESEARCH_LLM_MODEL (default gpt-4o-mini)
+  STRATEGY_LLM_PROVIDER    default openai_compatible
+  STRATEGY_LLM_API_KEY     or RESEARCH_LLM_API_KEY
+  STRATEGY_LLM_BASE_URL    or RESEARCH_LLM_BASE_URL (default https://api.openai.com/v1)
+  STRATEGY_LLM_MODEL       or RESEARCH_LLM_MODEL (default gpt-4o-mini)
+  STRATEGY_LLM_TEMPERATURE a number, or "omit" / "none" to leave the field out.
+                           If the server rejects temperature, the client retries once without it.
 """
 from __future__ import annotations
 
@@ -56,16 +58,37 @@ class OpenAICompatibleBackend:
         self.base_url = (base_url or env_first(
             "STRATEGY_LLM_BASE_URL", "RESEARCH_LLM_BASE_URL", default="https://api.openai.com/v1")).rstrip("/")
         self.model = model or env_first("STRATEGY_LLM_MODEL", "RESEARCH_LLM_MODEL", default="gpt-4o-mini")
+        self.omit_temperature = False
+
+    def temperature(self) -> float | None:
+        """None means the request must not include temperature."""
+        if self.omit_temperature:
+            return None
+        raw = (os.getenv("STRATEGY_LLM_TEMPERATURE") or "0.2").strip().lower()
+        if raw in {"omit", "none", "off", ""}:
+            return None
+        return float(raw)
+
+    def _post(self, body: dict, timeout: float):
+        return requests.post(
+            f"{self.base_url}/chat/completions", timeout=timeout,
+            headers={"Authorization": f"Bearer {self.api_key}"}, json=body,
+        )
 
     def _complete(self, system: str, user: str, timeout: float) -> str:
         if not self.api_key:
             raise LLMNotConfigured("Set STRATEGY_LLM_API_KEY (or RESEARCH_LLM_API_KEY) or pass --demo")
-        r = requests.post(
-            f"{self.base_url}/chat/completions", timeout=timeout,
-            headers={"Authorization": f"Bearer {self.api_key}"},
-            json={"model": self.model, "temperature": 0.2,
-                  "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]},
-        )
+        body = {"model": self.model, "messages": [
+            {"role": "system", "content": system}, {"role": "user", "content": user},
+        ]}
+        temp = self.temperature()
+        if temp is not None:
+            body["temperature"] = temp
+        r = self._post(dict(body), timeout)
+        if r.status_code == 400 and "temperature" in (r.text or "").lower() and "temperature" in body:
+            self.omit_temperature = True
+            body.pop("temperature", None)
+            r = self._post(dict(body), timeout)
         r.raise_for_status()
         return r.json()["choices"][0]["message"]["content"]
 

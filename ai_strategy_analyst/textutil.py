@@ -9,8 +9,9 @@ def norm_ws(text: str) -> str:
     return re.sub(r"\s+", " ", text or "").strip()
 
 
-def cite(ids: list[str] | tuple[str, ...]) -> str:
-    return "".join(f"[{i}]" for i in ids)
+def cite(ids: list[str] | tuple[str, ...] | None) -> str:
+    """Render source ids. Blank ids are omitted so a missing citation is not printed as []."""
+    return "".join(f"[{i}]" for i in (ids or []) if i)
 
 
 def host_of(url: str) -> str:
